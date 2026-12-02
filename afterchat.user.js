@@ -16,7 +16,7 @@
 // @name:tr      AfterChat — LLM Sohbet Dışa Aktarıcı
 // @name:ar      AfterChat — مصدِّر محادثات LLM
 // @namespace    https://github.com/AfterThink
-// @version      1.25.1
+// @version      1.25.2
 // @description  Export chat history from ChatGPT, Claude, Gemini, Google AI Mode, Grok, DeepSeek, Microsoft Copilot, M365 Copilot, Perplexity, Kimi, Doubao, ChatGLM, Z.ai, Qwen, Qianwen, Poe, Tencent Yuanbao, Tencent Hunyuan, MiniMax, Mistral, Monica, Google AI Studio, DuckDuckGo AI Chat, Tencent IMA, Sakana AI, Arena AI, Dola, StepFun
 // @description:zh-CN  一键导出 ChatGPT、Claude、Gemini、Google AI Mode、Grok、DeepSeek、Microsoft Copilot、M365 Copilot、Perplexity、Kimi、豆包、智谱清言、Z.ai、通义千问、千问、Poe、腾讯元宝、腾讯混元、MiniMax、Mistral、Monica、Google AI Studio、DuckDuckGo AI Chat、腾讯 ima、Sakana AI、Arena AI、Dola、阶跃星辰 StepFun 的聊天记录
 // @description:zh-TW  一鍵匯出 ChatGPT、Claude、Gemini、Google AI Mode、Grok、DeepSeek、Microsoft Copilot、M365 Copilot、Perplexity、Kimi、豆包、智譜清言、Z.ai、通義千問、千問、Poe、騰訊元寶、騰訊混元、MiniMax、Mistral、Monica、Google AI Studio、DuckDuckGo AI Chat、騰訊 ima、Sakana AI、Arena AI、Dola、階躍星辰 StepFun 的聊天記錄
@@ -2241,6 +2241,12 @@
           }
         } catch (_) { }
 
+        // 0. 新版 duck.ai 会在 URL 上带 chatID（https://duck.ai/?chatID=xxx），最可靠
+        try {
+          const cid = new URLSearchParams(window.location.search).get('chatID');
+          if (cid) return cid;
+        } catch (_) { }
+
         const t = (document.title || '').trim();
         // 2. 首页/未打开任何会话时的固定标题（各语言版本均为 Duck.ai 开头并包含 DuckDuckGo，
         //    如 EN: Duck.ai by DuckDuckGo. Private AI chat. Free.
@@ -2380,8 +2386,8 @@
         const timeStr = data.lastEdit
           ? formatLocalTime(new Date(data.lastEdit))
           : 'unknown';
-        // duck.ai 无每会话 URL
-        const convUrl = 'https://duck.ai/';
+        // duck.ai 新版会话 URL：https://duck.ai/?chatID=<id>；旧版无会话 URL
+        const convUrl = convId ? 'https://duck.ai/?chatID=' + convId : 'https://duck.ai/';
 
         const lines = [];
         lines.push('## Metadata');
